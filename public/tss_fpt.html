@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Text to Speech FPT.AI</title>
+</head>
+<body>
+  <h2>Chuyển văn bản thành giọng nói</h2>
+
+  <textarea
+    id="text"
+    rows="8"
+    cols="70"
+    placeholder="Nhập văn bản cần chuyển thành giọng nói..."
+  ></textarea>
+
+  <br><br>
+
+  <label>Chọn giọng đọc:</label>
+  <select id="voice">
+    <option value="banmai">Nữ miền Bắc - Ban Mai</option>
+    <option value="lannhi">Nữ miền Nam - Lan Nhi</option>
+    <option value="leminh">Nam miền Bắc - Lê Minh</option>
+    <option value="myan">Nữ miền Trung - Mỹ An</option>
+    <option value="thuminh">Nữ miền Bắc - Thu Minh</option>
+    <option value="giahuy">Nam miền Trung - Gia Huy</option>
+    <option value="linhsan">Nữ miền Nam - Linh San</option>
+  </select>
+
+  <br><br>
+
+  <label>Chọn tốc độ đọc:</label>
+  <select id="speed">
+    <option value="-3">Rất chậm</option>
+    <option value="-2">Chậm</option>
+    <option value="-1">Hơi chậm</option>
+    <option value="0" selected>Bình thường</option>
+    <option value="+1">Hơi nhanh</option>
+    <option value="+2">Nhanh</option>
+    <option value="+3">Rất nhanh</option>
+  </select>
+
+  <br><br>
+
+  <button onclick="createSpeech()">Tạo âm thanh</button>
+
+  <p id="status"></p>
+
+  <audio id="audio" controls style="display: none;"></audio>
+
+  <br><br>
+
+  <a id="downloadLink" href="#" target="_blank" style="display: none;">
+    Tải file âm thanh
+  </a>
+
+  <script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Demo Viettel AI Text To Speech</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 700px;
+      margin: 40px auto;
+      background: #f5f5f5;
+    }
+
+    .box {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    textarea, select, button {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+
+    button {
+      background: #d71920;
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+
+    button:disabled {
+      background: gray;
+      cursor: not-allowed;
+    }
+
+    audio {
+      width: 100%;
+      margin-top: 20px;
+    }
+
+    #status {
+      margin-top: 12px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Demo Viettel AI Text To Speech</h2>
+
+    <label>Nhập văn bản:</label>
+    <textarea id="text" rows="6">Xin chào, đây là demo chuyển văn bản thành giọng nói bằng Viettel AI.</textarea>
+
+    <label>Chọn giọng đọc:</label>
+    <select id="voice">
+      <option value="hn-quynhanh">Nữ miền Bắc - Quỳnh Anh</option>
+      <option value="hn-thanhtung">Nam miền Bắc - Thanh Tùng</option>
+      <option value="hue-maingoc">Nữ miền Trung - Mai Ngọc</option>
+      <option value="hcm-diemmy">Nữ miền Nam - Diễm My</option>
+    </select>
+
+    <label>Tốc độ đọc:</label>
+    <select id="speed">
+      <option value="0.8">0.8 - Chậm</option>
+      <option value="0.9">0.9</option>
+      <option value="1.0" selected>1.0 - Bình thường</option>
+      <option value="1.1">1.1</option>
+      <option value="1.2">1.2 - Nhanh</option>
+    </select>
+
+    <button id="btnConvert" onclick="convertTextToSpeech()">Tạo âm thanh</button>
+
+    <p id="status"></p>
+
+    <audio id="audioPlayer" controls></audio>
+
+    <a id="downloadLink" style="display:none;" download="viettel-tts.mp3">
+      Tải file MP3
+    </a>
+  </div>
+
+  <script>
+    async function convertTextToSpeech() {
+      const text = document.getElementById("text").value.trim();
+      const voice = document.getElementById("voice").value;
+      const speed = document.getElementById("speed").value;
+      const status = document.getElementById("status");
+      const button = document.getElementById("btnConvert");
+      const audioPlayer = document.getElementById("audioPlayer");
+      const downloadLink = document.getElementById("downloadLink");
+
+      if (!text) {
+        alert("Vui lòng nhập văn bản.");
+        return;
+      }
+
+      try {
+        button.disabled = true;
+        status.innerText = "Đang tạo âm thanh...";
+        downloadLink.style.display = "none";
+
+        const response = await fetch("/api/tts/speak", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            text: text,
+            voice: voice,
+            speed: Number(speed)
+          })
+        });
+
+        if (!response.ok) {
+          const errorText = await response.text();
+          throw new Error(errorText || "Không tạo được âm thanh.");
+        }
+
+        const audioBlob = await response.blob();
+        const audioUrl = URL.createObjectURL(audioBlob);
+
+        audioPlayer.src = audioUrl;
+        audioPlayer.play();
+
+        downloadLink.href = audioUrl;
+        downloadLink.style.display = "inline-block";
+
+        status.innerText = "Tạo âm thanh thành công!";
+      } catch (error) {
+        console.error(error);
+        status.innerText = "Lỗi: " + error.message;
+      } finally {
+        button.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
